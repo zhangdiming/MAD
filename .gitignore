@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+baselines/
+data/multiview/
+data/canonical/
+data/roll/
+artifacts*/
+runs/
+tables/
+figures/out/

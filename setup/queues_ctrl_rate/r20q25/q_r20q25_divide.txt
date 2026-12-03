@@ -1,0 +1,2 @@
+mvl-mid||--artifacts ./artifacts_r20q25_ctrl --repos ./baselines --methods DIVIDE --datasets Scene15 --cells G0_M0_N0 G4_M0_N1 X1_M0_CMrand X2_M0_XNN X3_M0_Xrand Z0_M0_nomis --out ./runs/ctrl_r20q25_divide.jsonl --workdir ./runs/work_ctrl_r20q25 --resume
+mvl-mid|MVL_RELIABILITY=1|--artifacts ./artifacts_r20q25_ctrl --repos ./baselines --methods CAMERA --datasets Scene15 --cells G0_M0_N0 G4_M0_N1 X1_M0_CMrand X2_M0_XNN X3_M0_Xrand Z0_M0_nomis --out ./runs/ctrl_r20q25_camera_Scene15.jsonl --workdir ./runs/work_ctrl_r20q25 --resume

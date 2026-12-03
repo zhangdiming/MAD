@@ -1,0 +1,131 @@
+SURE:
+  source: "TPAMI 2022/23, Table 1, Partially aligned setting"
+  url: "https://ieeexplore.ieee.org/abstract/document/9723577"
+  protocol:
+    align_prop: 0.5
+    neg_prop: 30
+    note: "Two-view implementation; the paper splits the data evenly into aligned and
+      unaligned halves by default; neg_prop is the ratio M of negative to positive sample
+      pairs, not a missing rate"
+  datasets:
+    Scene15: {acc: 40.32, nmi: 40.33, ari: 23.08}
+    LandUse21: {acc: TBD, nmi: TBD, ari: TBD}
+    NoisyMNIST: {acc: 95.17, nmi: 88.24, ari: 89.72}
+    Caltech101: {acc: 46.18, nmi: 70.68, ari: 32.98}
+
+ROLL:
+  source: "CVPR 2025, Table 1, Ratio = 50%"
+  url: "https://openaccess.thecvf.com/content/CVPR2025/papers/Sun_ROLL_Robust_Noisy_Pseudo-label_Learning_for_Multi-View_Clustering_with_Noisy_CVPR_2025_paper.pdf"
+  protocol:
+    align_prop: 0.5
+    neg_prop: 30
+    note: "The paper's 50% correspondence noise corresponds to 50% staying aligned; it
+      uses SURE's data layer; neg_prop is the ratio of negative to positive pairs"
+  datasets:
+    Scene15: {acc: 45.00, nmi: 43.05, ari: 27.24}
+    Scene15_NC0.2: {acc: 45.65, nmi: 45.00, ari: 28.15}
+    CUB_NC0.2: {acc: 81.03, nmi: 76.81, ari: 68.11}
+    CUB: {acc: 77.63, nmi: 73.60, ari: 63.80}
+
+DIVIDE:
+  source: "AAAI 2024, Table 1, Incomplete setting"
+  url: "https://arxiv.org/pdf/2308.11164.pdf"
+  protocol:
+    missing_rate: 0.5
+    note: "Table note: 50% samples are with missing views"
+  datasets:
+    Scene15: {acc: 46.8, nmi: 45.7, ari: 29.1}
+    LandUse21: {acc: 30.0, nmi: 35.8, ari: 16.0}
+    Caltech101: {acc: 63.4, nmi: 82.5, ari: 52.4}
+
+CANDY:
+  url: "https://openreview.net/pdf?id=6OvTbDClUn"
+  source: >
+    NeurIPS 2024, Table 2 "Clustering performance comparisons on five widely-used
+    multi-view datasets. The results are the mean of five individual runs."
+    The CANDY (Ours) row of the FP Ratio = 50% block, Scene15 columns.
+  protocol:
+    fp_ratio: 0.5
+    note: >
+      **This entry originally held Table 3's incomplete multi-view setting (40.0), and
+      that row is not usable.** Checked against the source: CANDY's `missing_rate`
+      appears exactly twice in the whole repository (declared at main_train.py line 82,
+      used to build an output directory name at line 285) and never affects the data or
+      the model; the Dataset has no mask field either, and __getitem__ returns
+      (idx, data, label1, label2, id1, id2). The method **has no missing-view mechanism**.
+      Its only degradation switch is `fp_ratio` (default 0.5, not overridden by the
+      config), the noisy-correspondence ratio. Our reproduction command did pass
+      --missing_rate 0.5, but what actually took effect was fp_ratio=0.5, so the matching
+      row is **the 50% row of the table the paper reports by FP Ratio**, not the
+      incomplete setting. The existing result, ACC=41.21(1.06), can be graded directly
+      and **needs no re-run** -- only the reference value had to be corrected.
+      (41.21 differs from the mistakenly used 40.0 by just 1.21 points, which would have
+      been graded pass and gone unnoticed, so the row had to be changed.)
+  datasets:
+    Scene15: {acc: 41.3, nmi: 39.4, ari: 24.0}
+
+CorreGen:
+  source: "ICLR 2026, Table 2, MR = 0.2 and CR = 0.2"
+  url: "https://openreview.net/forum?id=a4S1nQay3b"
+  protocol:
+    m_ratio: 0.2
+    c_ratio: 0.2
+    note: "m_ratio is the Mismatch Ratio (MR); c_ratio is the Corruption Ratio (CR)"
+  datasets:
+    Scene15: {acc: 41.23, nmi: 41.43, ari: 25.05}
+    LandUse21: {acc: 31.13, nmi: 37.36, ari: 17.00}
+
+FreeCSL:
+  source: "CVPR 2025, Table 2; Scene15 is not evaluated"
+  url: "https://arxiv.org/pdf/2505.11182"
+  protocol:
+    missing_rate: 0.5
+    note: "Table 2 reports r = 0.1/0.3/0.5/0.7, but only on Caltech-5V, ALOI-100,
+      YouTubeFace10 and NoisyMNIST"
+  datasets:
+    Scene15: {acc: TBD, nmi: TBD, ari: TBD}
+
+CAMERA:
+  source: "TPAMI vol. 48 no. 3 (2026), pp. 3517-3529, doi 10.1109/TPAMI.2025.3639582, Table 1, Missing setting"
+  url: "https://pengxi.me/assets/2026-TPAMI-Community-aware-Multi-view-Representation-Learning-with-Incomplete-Information.pdf"
+  protocol:
+    aligned_prop: 1.0
+    complete_prop: 0.5
+    note: "The partial SP row of Table 1 is used: missing rate eta_SP = 50%. It is not
+      mixed with the Unaligned row or with the Unpaired curve of Fig. 4"
+  datasets:
+    Scene15: {acc: 44.9, nmi: 44.4, ari: 26.9}
+    CUB: {acc: 74.1, nmi: 68.1, ari: 56.3}
+    NoisyMNIST: {acc: 98.3, nmi: 95.1, ari: 96.3}
+
+GCFAgg:
+  reference_type: third_party
+  url: "https://openaccess.thecvf.com/content/CVPR2023/papers/Yan_GCFAgg_Global_and_Cross-View_Feature_Aggregation_for_Multi-View_Clustering_CVPR_2023_paper.pdf"
+  source: >
+    CANDY (NeurIPS 2024) Table 2 "Clustering performance comparisons on five widely-used
+    multi-view datasets", the GCFAgg (CVPR'23) row of the FP Ratio = 0% block, Scene15
+    columns. The 0% block is used because GCFAgg is a pure complete-data method with no
+    missing or mismatch parameter in its source and can only run on clean data.
+    The FP Ratio = 50% row of the same table reads 34.1 / 32.9 / 17.3, which serves as an
+    order-of-magnitude reference under noisy correspondence.
+  protocol:
+    fp_ratio: 0.0
+    note: "Complete-data method with no degradation parameter; corresponds to the 0%
+      block of CANDY Table 2"
+  datasets:
+    Scene15: {acc: 42.2, nmi: 42.5, ari: 24.4}
+
+PLCI:
+  source: "NeurIPS 2026 (arXiv 2606.04343v1), Table 1, IIR = 0.5, PLCI (Ours) row"
+  url: "https://openreview.net/forum?id=1FPjSicyVu"
+  protocol:
+    fp_ratio: 0.5
+    missing_rate: 0.5
+    note: "IIR = 0.5 sets both the noisy-correspondence ratio among complete instances and
+      the missing rate to 0.5 (the paired settings of the repository's scripts). The
+      repository has a config but no script for Reuters; the flags shared by its Scene15
+      and LandUse21 scripts were used."
+  datasets:
+    Scene15: {acc: 42.17, nmi: 41.39, ari: 25.00}
+    LandUse21: {acc: 30.09, nmi: 34.58, ari: 16.13}
+    Reuters: {acc: 49.80, nmi: 26.93, ari: 23.56}

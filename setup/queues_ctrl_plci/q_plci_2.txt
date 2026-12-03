@@ -1,0 +1,1 @@
+mvl-plci|PYTHONDONTWRITEBYTECODE=1|--artifacts ./artifacts_r20_ctrl --repos ./baselines --methods PLCI --datasets Scene15 --cells G0_M0_N0 G4_M0_N1 X1_M0_CMrand X2_M0_XNN X3_M0_Xrand Z0_M0_nomis --out ./runs/plci/r20_Scene15.jsonl --workdir ./runs/work_plci/artifacts_r20_ctrl --resume

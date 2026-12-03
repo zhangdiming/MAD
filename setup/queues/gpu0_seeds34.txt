@@ -1,0 +1,4 @@
+mvl-legacy|MVL_RELIABILITY=1|--artifacts ./artifacts --repos ./baselines --methods ROLL --datasets Scene15 --seeds 3 4 --out ./runs/grid_roll_v2.jsonl --workdir ./runs/work --resume
+mvl-mid|MVL_RELIABILITY=1|--artifacts ./artifacts --repos ./baselines --methods CAMERA --datasets Scene15 LandUse21 --seeds 3 4 --out ./runs/grid_camera_v3.jsonl --workdir ./runs/work --resume
+mvl-legacy|MVL_SURE_SKIP_MIDDLE_EVAL=1 MVL_RELIABILITY=1|--artifacts ./artifacts --repos ./baselines --methods SURE --datasets Scene15 --seeds 3 4 --out ./runs/grid_sure_v2.jsonl --workdir ./runs/work --resume
+mvl-mid||--artifacts ./artifacts --repos ./baselines --methods DIVIDE --datasets Scene15 --seeds 3 4 --out ./runs/grid_divide_v2.jsonl --workdir ./runs/work --resume

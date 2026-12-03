@@ -1,0 +1,3 @@
+mvl-mid||--artifacts ./artifacts_ctrl --repos ./baselines --methods DIVIDE --datasets Scene15 --cells X1_M0_CMrand X2_M0_XNN X3_M0_Xrand --out ./runs/ctrl_divide.jsonl --workdir ./runs/work_ctrl --resume
+mvl-mid||--artifacts ./artifacts_ctrl --repos ./baselines --methods DIVIDE --datasets Scene15 --cells X4_M0_Srand --out ./runs/ctrl_divide.jsonl --workdir ./runs/work_ctrl --resume
+mvl-mid||--artifacts ./artifacts_ctrl --repos ./baselines --methods DIVIDE --datasets Scene15 --cells G0_M0_N0 G4_M0_N1 --out ./runs/ctrl_divide.jsonl --workdir ./runs/work_ctrl --resume

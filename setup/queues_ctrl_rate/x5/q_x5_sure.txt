@@ -1,0 +1,2 @@
+mvl-legacy|MVL_SURE_SKIP_MIDDLE_EVAL=1 MVL_RELIABILITY=1|--artifacts ./artifacts_ctrl --repos ./baselines --methods SURE --datasets Reuters Scene15 --cells X5_M0_SNN --out ./runs/ctrl_x5_sure.jsonl --workdir ./runs/work_ctrl_x5 --resume
+mvl-mid|MVL_RELIABILITY=1|--artifacts ./artifacts_ctrl --repos ./baselines --methods CAMERA --datasets LandUse21 --cells X5_M0_SNN --out ./runs/ctrl_x5_camera_LandUse21.jsonl --workdir ./runs/work_ctrl_x5 --resume

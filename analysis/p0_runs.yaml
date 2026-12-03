@@ -1,0 +1,169 @@
+defaults:
+  timeout_sec: 10800
+  repeats: 3
+  tail_k: 5
+
+methods:
+
+  SURE:
+    env: mvl-legacy
+    dir: SURE
+    verified: false
+    cmd: "python run.py --data {d.idx} --gpu {gpu} --settings 0 --aligned-prop {p.align_prop} --complete-prop 1.0"
+    note: >
+      settings 0 = partially aligned (PVP); aligned-prop is the paper's alignment
+      fraction. The data is read from the repository's own ./datasets/ (it ships
+      Scene15.mat), so no data_path is needed. Metrics go through logging into
+      ./log/<data_name>/time=<...>, so that directory's newest file has to be scanned.
+    log_globs: ["log/{d.name}/*"]
+    regex: 'Clustering:\s*acc=(?P<acc>[\d.]+),\s*nmi=(?P<nmi>[\d.]+),\s*ari=(?P<ari>[\d.]+)'
+    take: last
+    datasets:
+      Scene15: {idx: 0, name: Scene15}
+      NoisyMNIST: {idx: 3, name: NoisyMNIST-30000}
+      Caltech101: {idx: 4, name: 2view-caltech101-8677sample}
+
+  DIVIDE:
+    env: mvl-mid
+    dir: DIVIDE
+    verified: false
+    cmd: "python main_train.py --config_file config/{d.cfg}.yaml --missing_rate {p.missing_rate} --data_path {data_path}"
+    external_repeats: false
+    note: >
+      Output goes through utils.FileLogger to <output_dir>/log_train.txt.
+      **The repository provides configs for Scene15 and Caltech101 only**, not
+      LandUse21, so DIVIDE/LandUse21 cannot be reproduced under its original
+      configuration and has been removed from this sweep (which is why DIVIDE's
+      LandUse21 reference value in published.yaml cannot be checked).
+      Outer repetition is disabled: `args.seed = args.seed + 1` at main_train.py line 162
+      shows it runs several initials and averages them itself, so three outer runs would
+      return bit-identical results and manufacture a fake n=3.
+    log_globs: ["**/log_train.txt"]
+    summary_regex: 'Average K-means Result\s*:\s*ACC\s*=\s*(?P<acc>[\d.]+)\((?P<acc_std>[\d.]+)\)\s*NMI\s*=\s*(?P<nmi>[\d.]+)\([\d.]+\)\s*ARI\s*=\s*(?P<ari>[\d.]+)\([\d.]+\)'
+    regex: 'K-means:\s*NMI\s*=\s*(?P<nmi>[\d.]+)\s*ARI\s*=\s*(?P<ari>[\d.]+)\s*F\s*=\s*[\d.]+\s*ACC\s*=\s*(?P<acc>[\d.]+)'
+    take: last
+    datasets:
+      Scene15: {cfg: Scene15}
+      Caltech101: {cfg: Caltech101}
+
+  CANDY:
+    env: mvl-mid
+    dir: CANDY
+    verified: false
+    cmd: "python main_train.py --config_file config/{d.cfg}.yaml --missing_rate {p.missing_rate}"
+    env_vars:
+      EXPERIMENT_ROOT: "{experiment_root}"
+    note: >
+      main_train.py derives data_path = $ROOT/data/multiview and
+      output_dir = $ROOT/run/CANDY/<folder> from the EXPERIMENT_ROOT environment
+      variable, so experiment_root must point at the project root, under which
+      data/multiview was symlinked during preparation.
+      The log file name is the relative "log_train.txt" and where it actually lands has
+      to be confirmed by running it (hence verified=false).
+      Outer repetition is disabled for the same reason as DIVIDE (same lineage, averages
+      over internal initials).
+    external_repeats: false
+    log_globs: ["**/log_train.txt", "log_train.txt"]
+    summary_regex: 'concat,(?P<acc>[\d.]+)\((?P<acc_std>[\d.]+)\),(?P<ari>[\d.]+)\([\d.]+\),(?P<nmi>[\d.]+)\([\d.]+\)'
+    regex: 'K-means:\s*NMI\s*=\s*(?P<nmi>[\d.]+)\s*ARI\s*=\s*(?P<ari>[\d.]+)\s*F\s*=\s*[\d.]+\s*ACC\s*=\s*(?P<acc>[\d.]+)'
+    take: last
+    datasets:
+      Scene15: {cfg: Scene15}
+
+  CorreGen:
+    env: mvl-new
+    dir: CorreGen
+    verified: false
+    cmd: "python main_train.py --config_file {d.cfg}.yaml --m_ratio {p.m_ratio} --c_ratio {p.c_ratio}"
+    external_repeats: false
+    note: "The README states results go to output/{dataset}/log_train.txt; it ships its
+      own dataset/ directory."
+    log_globs: ["output/**/log_train.txt", "**/log_train.txt"]
+    summary_regex: 'Average K-means Result\s*:\s*ACC\s*=\s*(?P<acc>[\d.]+)\((?P<acc_std>[\d.]+)\)\s*NMI\s*=\s*(?P<nmi>[\d.]+)\([\d.]+\)\s*ARI\s*=\s*(?P<ari>[\d.]+)\([\d.]+\)'
+    regex: 'K-means\s*:\s*ACC_k\s*=\s*(?P<acc>[\d.]+)\s*NMI_k\s*=\s*(?P<nmi>[\d.]+)\s*ARI_k\s*=\s*(?P<ari>[\d.]+)'
+    take: last
+    datasets:
+      Scene15: {cfg: Scene15}
+      LandUse21: {cfg: LandUse21}
+
+  FreeCSL:
+    env: mvl-mid
+    dir: FreeCSL
+    verified: false
+    cmd: "python main.py"
+    note: >
+      The entry point takes no dataset argument; the dataset and the hyperparameters are
+      both selected in config.yaml and in main.py's dataset dictionary. Reproducing it
+      would require rewriting config.yaml per dataset, which is not implemented -- and
+      FreeCSL has no checkable reference value in published.yaml anyway (its paper does
+      not evaluate Scene15), so this method is skipped by default.
+    skip: true
+    log_globs: ["logs/*.txt"]
+    regex: 'Final Result:\s*ACC=(?P<acc>[\d.]+),\s*NMI=(?P<nmi>[\d.]+),\s*ARI=(?P<ari>[\d.]+)'
+    take: last
+    datasets: {}
+
+  CAMERA:
+    env: mvl-mid
+    dir: CAMERA
+    verified: false
+    cmd: "python {experiment_root}/analysis/wrappers/camera_numpy.py --dataset {d.idx} --devices {gpu} --print_num 50 --test_time {repeats} --complete_prop {p.complete_prop} --aligned_prop {p.aligned_prop}"
+    note: >
+      It has its own --test_time for repetitions and summarises them with cal_std, so
+      repeats are left to it and the outer loop runs once. The dataset index matches the
+      dict at the top of run_clustering.py and needs confirming by running it. Metrics go
+      out through logger.info; where they land is still to be confirmed.
+    external_repeats: false
+    log_globs: ["**/*.log", "log/**/*"]
+    summary_regex: 'ACC\s+(?P<acc>[\d.]+)\s+std\s+(?P<acc_std>[\d.]+)\s+NMI\s+(?P<nmi>[\d.]+)\s+std\s+[\d.]+\s+ARI\s+(?P<ari>[\d.]+)\s+std\s+[\d.]+'
+    regex: '(?i)acc[^0-9]{0,12}(?P<acc>[\d.]+)[^0-9]{0,12}nmi[^0-9]{0,12}(?P<nmi>[\d.]+)[^0-9]{0,12}ari[^0-9]{0,12}(?P<ari>[\d.]+)'
+    take: last
+    datasets:
+      Scene15: {idx: 0}
+      CUB: {idx: 5}
+      NoisyMNIST: {idx: 2}
+
+  GCFAgg:
+    env: mvl-legacy
+    dir: GCFAgg
+    verified: false
+    cmd: "python train.py"
+    note: >
+      A complete-data method with no degradation parameter; it ships data/Hdigit.mat. The
+      entry point takes no dataset argument and the dataset is selected inside train.py.
+      GCFAgg has no checkable reference value in published.yaml (its paper does not
+      evaluate Scene15 and reports PUR rather than ARI), so it is skipped by default.
+    skip: true
+    log_globs: []
+    regex: 'ACC\s*=\s*(?P<acc>[\d.]+)\s*NMI\s*=\s*(?P<nmi>[\d.]+)\s*PUR=\s*[\d.]+\s*ARI\s*=\s*(?P<ari>[\d.]+)'
+    take: last
+    datasets: {}
+
+  ROLL:
+    env: mvl-legacy
+    dir: ROLL
+    verified: false
+    cmd: "python test_roll.py --data {d.idx} --gpu {gpu}"
+    env_vars:
+      ROLL_DATA_DIR: "{roll_data}"
+    external_repeats: false
+    note: >
+      Both obstacles are resolved (see docs/baselines.md Section 4d):
+      (1) the hard-coded path is patched by setup/patches/ROLL-datapath.patch to read
+          ROLL_DATA_DIR;
+      (2) the NC data files are generated by setup/prepare_roll_data.py using ROLL's own
+          load_data; the measured mismatch ratios are 0.2000 / 0.4997 / 0.7998, matching
+          their nominal values.
+      The entry point must be test_roll.py (ROLL proper); run.py imports models_ori and is
+      the baseline inherited from SURE.
+      The NC is baked into the data file, so --aligned-prop stays at its default of 1 at
+      run time and nothing further is injected.
+      **--data 0 corresponds to Scene15_NC_0.2, the paper's Ratio=20% row**; the
+      Scene15_NC0.2 entry of published.yaml holds that row.
+    log_globs: ["log/**/*"]
+    summary_regex: 'Clustering 5 times:.*?acc=(?P<acc>[\d.]+),\s*nmi=(?P<nmi>[\d.]+),\s*ari=(?P<ari>[\d.]+)'
+    regex: 'Clustering:\s*alpha=.*?acc=(?P<acc>[\d.]+),\s*nmi=(?P<nmi>[\d.]+),\s*ari=(?P<ari>[\d.]+)'
+    take: last
+    datasets:
+      Scene15_NC0.2: {idx: 0}
+      CUB_NC0.2: {idx: 4}

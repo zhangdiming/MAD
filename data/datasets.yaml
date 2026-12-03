@@ -1,0 +1,124 @@
+Scene15:
+  file: Scene_15.mat
+  views: [0, 1]
+  n_classes: 15
+  n_samples: 4485
+  rationale: >
+    SURE (X[0][0:2]), ROLL, DIVIDE (X[0], X[1]) and CANDY all take (0, 1);
+    CorreGen and CAMERA take (1, 0) -- the same set in the opposite order, so the
+    majority choice (0, 1) is used. The original file's v2 (40-dim) is never used by any
+    method and is not included.
+
+LandUse21:
+  file: LandUse_21.mat
+  views: [1, 2]
+  n_classes: 21
+  n_samples: 2100
+  rationale: >
+    DIVIDE, CANDY and CorreGen agree on X[0,1] and X[0,2]. CAMERA reads all three into
+    train_x and then keeps X[0,1] and X[0,2] as well ("for view in [1, 2]"), so all four
+    agree. (Corrected 2026-09-11: this entry previously recorded CAMERA as the sole
+    exception taking three views. It does not; see docs/baselines.md Section 4c.)
+
+Reuters:
+  file: Reuters_dim10.mat
+  structure: train_test_split
+  views: [0, 1]
+  n_classes: 6
+  n_samples: 18758
+  rationale: >
+    This file's keys are x_train / x_test / y_train / y_test rather than an X cell.
+    SURE, ROLL (which shares SURE's data layer) and DIVIDE load it **line for line
+    identically**:
+        data[v] = vstack(x_train[v], x_test[v]);  label = hstack(y_train, y_test)
+    The canonical order therefore follows (0, 1) directly, matching all three
+    repositories, and no mapping is ambiguous.
+    NOTE: both views are 10-dimensional (CAMERA's configure has in_dims=[10,10]), so
+    **the dimension check is inert on this dataset** and the content-fingerprint check in
+    base.match_views has to carry it.
+    NOTE: preprocessing differs between the repositories, and none of it comes from
+    sklearn:
+      SURE / ROLL  `normalize(...)` inside data_loader is **the column-wise min-max in
+                   the repository's own utils.py**, (x - min(x,axis=0)) / (max - min),
+                   not sklearn's row-wise L2.
+      CAMERA       datasets.py:67 calls data_normalize(normalize='sample'), implemented
+                   as a **global** z-score (one mean/std over the whole matrix); it is
+                   named sample but does not group by sample.
+      DIVIDE line  args.data_norm defaults to 'standard' = skp.scale (column-wise z-score).
+    Differing preprocessing is each method's own choice and is preserved -- but how
+    "preserved" is implemented matters; see docs/baselines.md Section 4d: an adapter that
+    bypasses load_data must **explicitly call the repository's own normalisation
+    function**, or it has dropped the preprocessing rather than preserved it.
+
+CUB:
+  file: cub_googlenet_doc2vec_c10.mat
+  label_key: gt
+  views: [0, 1]
+  n_classes: 10
+  n_samples: 600
+  rationale: >
+    Added 2026-09-12. The file is the one CAMERA ships (data/cub_googlenet_doc2vec_c10.mat)
+    and CAMERA's datasets.py reads X[0][0] then X[0][1], i.e. (0, 1); configure.py
+    declares in_dims [1024, 300] in that order. ROLL's CUB-V2 model class (SUREfccub)
+    takes 1024/300-dimensional inputs in the same order and its data_loader applies no
+    normalisation to this dataset. Both papers describe the data identically: the first
+    ten CUB categories with GoogLeNet visual and doc2vec text features (ROLL CVPR 2025
+    Sec. 4.1; CAMERA TPAMI 2026 Sec. 4.1). Labels are 1..10, 60 per class.
+    Only CAMERA and ROLL carry an official configuration for it; SURE and DIVIDE do not.
+
+NoisyMNIST:
+  file: NoisyMNIST-30000.mat
+  structure: named_views
+  view_keys: [X1, X2]
+  label_key: Y
+  n_classes: 10
+  n_samples: 30000
+  rationale: >
+    The file is the one SURE's README links (Google Drive folder of the SURE repository;
+    md5 749c487bcb0961a6527f2ad26163c823). SURE (data_loader.py, NoisyMNIST-30000 branch)
+    reads X1 then X2 with no normalisation; CAMERA (datasets.py, NoisyMNIST branch) reads
+    ./data/NoisyMNIST30000.mat the same way, X1 then X2, and subtracts 1 from Y, which
+    fits labels 1..10 as stored here. CAMERA's own copy is distributed only through Baidu
+    and could not be fetched, so the CAMERA run reads this file under CAMERA's file name;
+    whether the two copies are byte-identical is unverified, and the reproduction check
+    against CAMERA's Table 1 is what tests it. CAMERA applies its global z-score
+    (normalize='sample', chosen for any data name containing 'MNIST'); the adapter calls
+    CAMERA's own function. Both papers describe 30,000 instances drawn from the 70,000 of
+    NoisyMNIST (SURE TPAMI Sec. 4.1; CAMERA TPAMI 2026 Sec. 5.1).
+
+Caltech101:
+  file: 2view-caltech101-8677sample.mat
+  label_key: gt
+  views: [0, 1]
+  transpose: true
+  n_classes: 101
+  n_samples: 8677
+  rationale: >
+    SURE's and DIVIDE's Google Drive folders both ship this file, byte-identical (md5
+    c00a9e40d75afc0fe998afa15192c882). SURE (data_loader.py, 2view-caltech101-8677sample
+    branch) and DIVIDE (dataset_loader.py, Caltech101 branch) both read X[0][0].T then
+    X[0][1].T, so the canonical order (0, 1) matches both. SURE applies no
+    normalisation; DIVIDE applies its data_norm branch (default 'standard', column-wise
+    z-score), which its adapter leaves to DIVIDE. Classes are very unequal in size (31 to
+    800 instances). This is the deep-feature Caltech-101 of SURE TPAMI Table 6 and DIVIDE
+    AAAI 2024 Table 1 (8,677 images, 101 classes), not the 9,144-image handcrafted set of
+    SURE's Table 1.
+
+Scene15_V3:
+  file: Scene_15.mat
+  views: [0, 1, 2]
+  n_classes: 15
+  n_samples: 4485
+  rationale: >
+    Views 0 and 1 are the canonical Scene15 pair in the canonical order; view 2 is the
+    40-dimensional view present in the same .mat that no baseline reads.
+
+LandUse21_V3:
+  file: LandUse_21.mat
+  views: [1, 2, 0]
+  n_classes: 21
+  n_samples: 2100
+  rationale: >
+    Views 0 and 1 are the canonical LandUse21 pair (original X[0,1] and X[0,2]) in the
+    canonical order; view 2 is the original X[0,0], the 20-dimensional view that DIVIDE,
+    CANDY, CorreGen and CAMERA all drop.

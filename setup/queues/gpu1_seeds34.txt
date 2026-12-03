@@ -1,0 +1,3 @@
+mvl-legacy|MVL_SURE_SKIP_MIDDLE_EVAL=1 MVL_RELIABILITY=1|--artifacts ./artifacts --repos ./baselines --methods SURE --datasets Reuters --seeds 3 4 --out ./runs/grid_reuters_sure.jsonl --workdir ./runs/work --resume
+mvl-legacy|MVL_RELIABILITY=1|--artifacts ./artifacts --repos ./baselines --methods ROLL --datasets Reuters --seeds 3 4 --out ./runs/grid_reuters_roll.jsonl --workdir ./runs/work --resume
+mvl-mid|MVL_RELIABILITY=1|--artifacts ./artifacts --repos ./baselines --methods CAMERA --datasets Reuters --seeds 3 4 --out ./runs/grid_reuters_camera.jsonl --workdir ./runs/work --resume

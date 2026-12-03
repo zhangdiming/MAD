@@ -1,0 +1,1 @@
+mvl-mid||--artifacts ./artifacts_ds2_ctrl --repos ./baselines --methods DIVIDE --datasets Caltech101 --cells G0_M0_N0 G4_M0_N1 X1_M0_CMrand X2_M0_XNN X3_M0_Xrand --out ./runs/ctrl_ds2_divide.jsonl --workdir ./runs/work_ctrl_ds2 --resume

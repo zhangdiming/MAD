@@ -1,0 +1,2 @@
+mvl-mid|MVL_RELIABILITY=1|--artifacts ./artifacts_r20_ctrl --repos ./baselines --methods CAMERA --datasets Reuters --cells Z0_M0_nomis --out ./runs/ctrl_r20_z0_camera_Reuters.jsonl --workdir ./runs/work_ctrl_r20_z0 --resume
+mvl-mid||--artifacts ./artifacts_ds2_ctrl --repos ./baselines --methods DIVIDE --datasets Caltech101 --cells Z0_M0_nomis --out ./runs/ctrl_ds2_z0_divide_Caltech101.jsonl --workdir ./runs/work_ctrl_ds2_z0 --resume

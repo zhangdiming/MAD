@@ -1,0 +1,5 @@
+mvl-legacy||--artifacts ./artifacts --repos ./baselines --methods ROLL --datasets Scene15 --out ./runs/grid_roll_v2.jsonl --workdir ./runs/work --resume
+mvl-legacy||--artifacts ./artifacts --repos ./baselines --methods SURE --datasets Scene15 --out ./runs/grid_sure_v2.jsonl --workdir ./runs/work --resume
+mvl-mid||--artifacts ./artifacts --repos ./baselines --methods DIVIDE --datasets Scene15 --out ./runs/grid_divide_v2.jsonl --workdir ./runs/work --resume
+mvl-legacy||--artifacts ./artifacts_r0 --repos ./baselines --methods GCFAgg --out ./runs/grid_gcfagg.jsonl --workdir ./runs/work --resume
+mvl-new||--artifacts ./artifacts_r0 --repos ./baselines --methods CorreGen --out ./runs/grid_corregen.jsonl --workdir ./runs/work --resume

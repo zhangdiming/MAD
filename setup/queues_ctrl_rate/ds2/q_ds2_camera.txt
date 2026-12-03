@@ -1,0 +1,1 @@
+mvl-mid|MVL_RELIABILITY=1|--artifacts ./artifacts_ds2_ctrl --repos ./baselines --methods CAMERA --datasets NoisyMNIST --cells G0_M0_N0 G4_M0_N1 X1_M0_CMrand X2_M0_XNN X3_M0_Xrand --out ./runs/ctrl_ds2_camera.jsonl --workdir ./runs/work_ctrl_ds2 --resume

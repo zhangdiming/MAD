@@ -1,0 +1,2 @@
+mvl-legacy|MVL_SURE_SKIP_MIDDLE_EVAL=1 MVL_RELIABILITY=1|--artifacts ./artifacts_ctrl --repos ./baselines --methods SURE --datasets Reuters Scene15 --cells Z0_M0_nomis --out ./runs/ctrl_z0_sure.jsonl --workdir ./runs/work_ctrl_z0 --resume
+mvl-mid|MVL_RELIABILITY=1|--artifacts ./artifacts_ctrl --repos ./baselines --methods CAMERA --datasets LandUse21 --cells Z0_M0_nomis --out ./runs/ctrl_z0_camera_LandUse21.jsonl --workdir ./runs/work_ctrl_z0 --resume

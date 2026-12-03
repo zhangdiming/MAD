@@ -1,0 +1,10 @@
+--- a/data_loader.py
++++ b/data_loader.py
+@@
++import os
+ import numpy as np
+ import scipy.io as sio
+@@
+-    mat = sio.loadmat('/home/sunyuan/MVC/datasets/' + dataset + '.mat')
++    mat = sio.loadmat(os.path.join(
++        os.environ.get('ROLL_DATA_DIR', './datasets'), dataset + '.mat'))

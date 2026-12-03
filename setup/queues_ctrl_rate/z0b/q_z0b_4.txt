@@ -1,0 +1,3 @@
+mvl-legacy|MVL_RELIABILITY=1|--artifacts ./artifacts_r20_ctrl --repos ./baselines --methods ROLL --datasets Reuters --cells Z0_M0_nomis --out ./runs/ctrl_r20_z0_roll_Reuters.jsonl --workdir ./runs/work_ctrl_r20_z0 --resume
+mvl-legacy|MVL_SURE_SKIP_MIDDLE_EVAL=1 MVL_RELIABILITY=1|--artifacts ./artifacts_ds2_ctrl --repos ./baselines --methods SURE --datasets NoisyMNIST --cells Z0_M0_nomis --out ./runs/ctrl_ds2_z0_sure_NoisyMNIST.jsonl --workdir ./runs/work_ctrl_ds2_z0 --resume
+mvl-mid||--artifacts ./artifacts_r20_ctrl --repos ./baselines --methods DIVIDE --datasets Scene15 --cells Z0_M0_nomis --out ./runs/ctrl_r20_z0_divide_Scene15.jsonl --workdir ./runs/work_ctrl_r20_z0 --resume
